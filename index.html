@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+  <title>Unseen 2</title>
+  <meta name="description" content="免签名、永久不过期的离线课件阅读与 BYOK AI 学习工作台" />
+  <meta name="theme-color" content="#F5F5F7" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Unseen 2" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="customBgLayer" class="custom-bg-layer" aria-hidden="true"></div>
+  <div id="customBgScrim" class="custom-bg-scrim" aria-hidden="true"></div>
+
+  <div id="appShell" class="app-shell">
+    <!-- 根视图容器 -->
+    <main class="main-scroll" id="mainScroll">
+      <!-- Tab 0: 工作台 -->
+      <section class="tab-page is-active" id="tab-desk" data-tab="0" aria-label="工作台">
+        <header class="root-header">
+          <h1 class="root-title">工作台</h1>
+          <button type="button" class="text-action" id="deskImportBtn">导入课件</button>
+        </header>
+
+        <div class="group-section">
+          <div class="group-label">快速开始</div>
+          <div class="surface-list">
+            <button type="button" class="primary-bar-btn" id="primaryImportPdfBtn">导入本地 PDF 讲义</button>
+          </div>
+          <p class="group-footnote">支持导入 PDF（联网时自动加载解析器）或多选图片生成讲义，数据仅保存在本机浏览器。</p>
+        </div>
+
+        <div class="group-section is-hidden" id="recentDeckSection">
+          <div class="group-label">最近打开</div>
+          <div class="surface-list" id="recentDeckList"></div>
+        </div>
+
+        <div class="group-section">
+          <div class="group-label">内置演示课件 (3)</div>
+          <div class="surface-list" id="sandboxDeckList"></div>
+          <p class="group-footnote">开箱即可离线体验翻页、双指缩放、页码目录与 BYOK AI 助手。</p>
+        </div>
+      </section>
+
+      <!-- Tab 1: 讲义库 -->
+      <section class="tab-page" id="tab-archive" data-tab="1" aria-label="讲义库">
+        <header class="root-header">
+          <h1 class="root-title">讲义库</h1>
+          <button type="button" class="text-action" id="archiveImportBtn">导入</button>
+        </header>
+
+        <div class="filter-strip" role="tablist" aria-label="讲义筛选">
+          <button type="button" class="filter-chip is-selected" data-deck-filter="all">全部</button>
+          <button type="button" class="filter-chip" data-deck-filter="pinned">常驻</button>
+          <button type="button" class="filter-chip" data-deck-filter="temp">临时 12h</button>
+        </div>
+
+        <div class="group-section">
+          <div class="surface-list" id="archiveDeckList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 笔记 -->
+      <section class="tab-page" id="tab-community" data-tab="2" aria-label="笔记">
+        <header class="root-header">
+          <h1 class="root-title">笔记</h1>
+          <button type="button" class="icon-action plus-action" id="newPostBtn" aria-label="新建笔记">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="filter-strip" role="tablist" aria-label="标签筛选">
+          <button type="button" class="filter-chip is-selected" data-tag-filter="全部">全部</button>
+          <button type="button" class="filter-chip" data-tag-filter="求助">求助</button>
+          <button type="button" class="filter-chip" data-tag-filter="心得分享">心得分享</button>
+          <button type="button" class="filter-chip" data-tag-filter="有趣轶事">有趣轶事</button>
+        </div>
+
+        <div class="note-feed" id="noteFeed"></div>
+      </section>
+
+      <!-- Tab 3: 设置 -->
+      <section class="tab-page" id="tab-settings" data-tab="3" aria-label="设置">
+        <header class="root-header">
+          <h1 class="root-title">设置</h1>
+        </header>
+
+        <div class="group-section">
+          <div class="group-label">AI 模型</div>
+          <div class="surface-list">
+            <button type="button" class="list-row" id="openByokRow">
+              <span class="row-title">BYOK 密钥配置</span>
+              <span class="row-value" id="byokStatusValue">未配置</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <p class="group-footnote">API Key 仅保存在本机浏览器中，请求直连你填写的官方 HTTPS 端点。</p>
+        </div>
+
+        <div class="group-section">
+          <div class="group-label">外观</div>
+          <div class="surface-list">
+            <button type="button" class="list-row" id="openThemeRow">
+              <span class="row-title">主题模式</span>
+              <span class="row-value" id="themeStatusValue">跟随系统</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="list-divider"></div>
+            <button type="button" class="list-row" id="pickBgRow">
+              <span class="row-title">自定义背景图</span>
+              <span class="row-value" id="bgStatusValue">默认</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="group-section">
+          <div class="group-label">安装与存储</div>
+          <div class="surface-list">
+            <button type="button" class="list-row" id="openInstallGuideRow">
+              <span class="row-title">添加到 iPhone 主屏幕</span>
+              <span class="row-value">免签名</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="list-divider"></div>
+            <button type="button" class="list-row" id="clearTempCacheRow">
+              <span class="row-title">清理临时缓存</span>
+              <span class="row-value tabular" id="storageValue">0 KB</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <p class="group-footnote">添加到主屏幕后可全屏独立运行，永久免除 7 天侧载续期限制。</p>
+        </div>
+
+        <div class="group-section">
+          <div class="surface-list">
+            <div class="list-row is-static">
+              <span class="row-title">版本</span>
+              <span class="row-value tabular">PWA 1.0.0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部原生标签栏 -->
+    <nav class="tab-bar" aria-label="主导航">
+      <button type="button" class="tab-item is-active" data-nav="0">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="M3 10h18" />
+        </svg>
+        <span>工作台</span>
+      </button>
+      <button type="button" class="tab-item" data-nav="1">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>讲义库</span>
+      </button>
+      <button type="button" class="tab-item" data-nav="2">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>笔记</span>
+      </button>
+      <button type="button" class="tab-item" data-nav="3">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 全屏课件阅读器（二级子视图） -->
+  <div id="readerOverlay" class="reader-overlay is-hidden" role="dialog" aria-modal="true" aria-label="课件阅读器">
+    <div class="reader-bar reader-top" id="readerTopBar">
+      <button type="button" class="reader-text-btn" id="readerCloseBtn">返回</button>
+      <div class="reader-title" id="readerTitle">课件</div>
+      <div class="reader-counter tabular" id="readerCounter">1 / 1</div>
+    </div>
+
+    <div class="reader-stage" id="readerStage">
+      <img id="readerImage" class="reader-image" alt="课件页面" draggable="false" />
+    </div>
+
+    <div class="reader-bar reader-bottom" id="readerBottomBar">
+      <input type="range" id="readerSlider" class="reader-slider" min="0" max="0" value="0" aria-label="切换页码" />
+      <div class="reader-controls">
+        <button type="button" class="reader-icon-btn" id="prevPageBtn" aria-label="上一页">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="reader-text-btn" id="openGridBtn">目录</button>
+        <button type="button" class="reader-primary-btn" id="openAiBtn">AI 助手</button>
+        <button type="button" class="reader-text-btn" id="pinToggleBtn">常驻</button>
+        <button type="button" class="reader-icon-btn" id="nextPageBtn" aria-label="下一页">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用底部抽屉 -->
+  <div id="sheetBackdrop" class="sheet-backdrop is-hidden">
+    <div id="sheetPanel" class="sheet-panel" role="dialog" aria-modal="true">
+      <div class="sheet-header">
+        <button type="button" class="text-action" id="sheetCancelBtn">关闭</button>
+        <div class="sheet-title" id="sheetTitle"></div>
+        <div class="sheet-spacer"></div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- 隐藏文件选择器 -->
+  <input type="file" id="deckFileInput" accept="application/pdf,image/*" multiple class="sr-only" />
+  <input type="file" id="bgFileInput" accept="image/*" class="sr-only" />
+
+  <!-- 轻量瞬态提示 -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
